@@ -72,7 +72,7 @@ openssl rand -hex 32
 ### Start the Services
 
 ```bash
-sudo systemctl restart seafile seafile-fileserver seafile-notification seahub
+sudo systemctl restart seafile seafile-fileserver seafile-notification seahub seafevents
 ```
 
 `seafile-migrate.service` runs automatically before `seafile`/`seahub` start - it creates the database schema on first start (or applies schema upgrades after a package upgrade) and is safe to re-run on every start; it's a no-op once the data is already at the installed version.

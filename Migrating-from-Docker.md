@@ -14,7 +14,7 @@ Stop the application container so the databases and the object store are consist
 cd /opt/seafile
 docker compose stop seafile
 mkdir ~/seafile-export && cd ~/seafile-export
-docker exec seafile-mysql mariadb-dump -uroot -p"$INIT_SEAFILE_MYSQL_ROOT_PASSWORD" --databases ccnet_db seafile_db seahub_db > databases.sql
+docker exec seafile-mysql mariadb-dump -uroot -p'<INIT_SEAFILE_MYSQL_ROOT_PASSWORD from .env>' --databases ccnet_db seafile_db seahub_db > databases.sql
 tar -C /opt/seafile-data/seafile -czf data.tar.gz seafile-data seahub-data/avatars seahub-data/custom
 grep -E '^(JWT_PRIVATE_KEY|SEAFILE_SERVER_PROTOCOL|SEAFILE_SERVER_HOSTNAME)=' /opt/seafile/.env > settings.txt
 grep '^SECRET_KEY' /opt/seafile-data/seafile/conf/seahub_settings.py >> settings.txt
