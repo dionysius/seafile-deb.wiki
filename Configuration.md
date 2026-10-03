@@ -152,9 +152,9 @@ server {
 }
 ```
 
-The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. That block does not apply to this package: Seahub serves `/media` itself, and the files behind it are split between `/usr/lib/seahub/seahub/media` (shipped files), `seahub-data` (avatars, custom branding) and `/var/cache/seafile` (collected assets), the latter two readable by the `seafile` user only.
+The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. That block does not apply as-is: Seahub serves `/media` itself, and the files behind it are split between `/usr/lib/seahub/seahub/media` (everything shipped, including the collected assets) and `seahub-data` (uploaded avatars, custom branding), the latter readable by the `seafile` user only.
 
-Optionally, let nginx serve the shipped part directly and fall back to Seahub for the rest - add inside the `443` server block:
+Optionally, let nginx serve the shipped part directly (all CSS/JS bundles, images, fonts) and fall back to Seahub for the uploaded part - add inside the `443` server block:
 
 ```nginx
     location /media/ {
@@ -174,6 +174,7 @@ Optionally, let nginx serve the shipped part directly and fall back to Seahub fo
 | `seafile-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
 | `seafile-notification.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
 | `seahub.service` | The web frontend |
+| `seafevents.service` | Background tasks: async email, search indexing, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
 | `seafile-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), disabled by default |
 
@@ -196,7 +197,7 @@ See [Admin Tools](Admin-Tools) for `seaf-gc` (garbage collection), `seaf-fsck` (
 | `/var/lib/seafile/seafile-data` | Library objects (the actual file content), `current_version` schema stamp | `SEAFILE_DATA_DIR` in `seafile.env` |
 | `/var/lib/seafile/seahub-data` | Avatars, custom branding (logo, favicon, login background, template overrides) | `SEAHUB_DATA_DIR` in `seafile.env` |
 | `/var/lib/seafile/ccnet` | `seaf-server` runtime state | fixed |
-| `/var/cache/seafile` | Thumbnails and collected web assets - regenerated on demand/at the next service start, safe to delete while stopped | fixed |
+| `/var/cache/seafile` | Thumbnails - regenerated on demand, safe to delete at any time | fixed |
 | `/usr/lib/seafile`, `/usr/lib/seahub` | Programs and the shipped web assets, read-only | fixed |
 
 Back up the two `*-data` directories together with the three databases. To relocate one of them (e.g. to `/srv`), stop the services, move the directory, point the variable at the new location and allow the sandboxed units to write there:
