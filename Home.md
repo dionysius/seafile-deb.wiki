@@ -11,6 +11,7 @@ The guides here are focused on topics specific to these packages. For everything
 - [Configuration](Configuration) - Database setup, secrets, reverse proxy, starting the services
 - [Admin Tools](Admin-Tools) - `seaf-gc`, `seaf-fsck`, `seahub-reset-admin`, `seaf-dbctl`
 - [Upgrading](Upgrading) - What happens automatically, downgrades, troubleshooting a missing version stamp
+- [Migrating from Docker](Migrating-from-Docker) - Moving an existing docker deployment to the package
 
 ## Resources
 
