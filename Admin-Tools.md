@@ -29,7 +29,7 @@ sudo seaf-gc
 sudo systemctl start seafile seafile-fileserver seahub
 ```
 
-`seaf-gc` refuses to run while `seafile.service`, `seafile-fileserver.service`, `seahub.service` or `seafile-fuse.service` are active - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
+`seaf-gc` refuses to run while `seafile.service`, `seafile-fileserver.service`, `seahub.service`, `seafile-fuse.service` or `seafdav.service` are active - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
 
 Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` (also remove libraries deleted by users).
 

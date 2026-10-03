@@ -100,6 +100,7 @@ What the proxy has to do, independent of which one:
 | `/` | `127.0.0.1:8000` | Seahub - pass the original `Host` and `X-Forwarded-Proto`, or logins fail with a CSRF error |
 | `/seafhttp/` | `127.0.0.1:8082` | File server - strip the `/seafhttp` prefix, no request body size limit, long timeouts |
 | `/notification/` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix, WebSocket (`Upgrade`/`Connection`) proxying |
+| `/seafdav/`, `/:dir_browser/` | `127.0.0.1:8080` | WebDAV, only with `seafdav.service` enabled - keep the path (it must match `share_name` in `seafdav.conf`), no request body size limit, long timeouts; `/:dir_browser/` serves the assets of the directory listing in a browser |
 
 Pass `X-Forwarded-For` as well - Seahub's API rate limiting and the file server use it for the client address.
 
@@ -119,6 +120,7 @@ The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary
 | `seahub.service` | The web frontend |
 | `seafevents.service` | Background tasks: async email, search indexing, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
+| `seafdav.service` | Optional WebDAV server, disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
 | `seafile-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), disabled by default |
 
 For a headless server, disable `seahub`:
@@ -146,7 +148,7 @@ See [Admin Tools](Admin-Tools) for `seaf-gc` (garbage collection), `seaf-fsck` (
 Back up the two `*-data` directories together with the three databases. To relocate one of them (e.g. to `/srv`), stop the services, move the directory, point the variable at the new location and allow the sandboxed units to write there:
 
 ```bash
-sudo systemctl stop seafile seafile-fileserver seafile-notification seahub seafevents
+sudo systemctl stop seafile seafile-fileserver seafile-notification seahub seafevents seafdav
 sudo mv /var/lib/seafile/seahub-data /srv/seahub-data
 sudo -e /etc/seafile/seafile.env   # SEAHUB_DATA_DIR=/srv/seahub-data
 sudo systemctl edit seahub seafile-migrate
@@ -157,7 +159,7 @@ sudo systemctl edit seahub seafile-migrate
 ReadWritePaths=/srv/seahub-data
 ```
 
-`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seafile`, `seafile-fileserver` and `seafile-migrate`.
+`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seafile`, `seafile-fileserver`, `seafile-migrate` and `seafdav`.
 
 ### Custom Branding
 
