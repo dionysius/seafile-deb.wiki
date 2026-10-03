@@ -49,13 +49,6 @@ sudo chown -R seafile:seafile /var/lib/seafile/seafile-data /var/lib/seafile/sea
 sudo chmod -R u+rwX,g+rX,o-rwx /var/lib/seafile/seafile-data /var/lib/seafile/seahub-data
 ```
 
-Docker creates Seahub's tables from upstream's full SQL schema and never runs Django's migrations, so a docker database records fewer migrations than it has tables. Mark them as applied once, before the first start - Seahub's own migration run (part of `seafile-migrate`) would otherwise stop at the first table that already exists:
-
-```bash
-cd /usr/lib/seahub/seahub
-sudo -u seafile sh -c 'set -a; . /etc/seafile/seafile.env; set +a; /usr/lib/seahub/venv/bin/python manage.py migrate --fake'
-```
-
 Start the services:
 
 ```bash

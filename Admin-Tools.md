@@ -46,7 +46,7 @@ sudo systemctl start seafile seafile-fileserver seahub
 
 ## seaf-dbctl
 
-Manages the `ccnet`/`seafile` database schema - initial load, versioned upgrades, and the data's version stamp (`$SEAFILE_DATA_DIR/current_version`). Normally invoked automatically by `seafile-migrate.service` on every start; you shouldn't need to run it directly.
+Manages the `ccnet`/`seafile`/`seahub` database schema - initial load, versioned upgrades, and the data's version stamp (`$SEAFILE_DATA_DIR/current_version`). Normally invoked automatically by `seafile-migrate.service` on every start; you shouldn't need to run it directly.
 
 The one time you would: recovering from an interrupted upgrade (a crash or timeout mid-upgrade). The version stamp is updated after each individual schema step, not just once at the end, so simply running it again resumes from wherever it left off:
 
