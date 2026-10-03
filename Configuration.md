@@ -83,7 +83,7 @@ Create the first admin account once the services are up - see [Admin Tools](Admi
 
 ### Network Access (Reverse Proxy)
 
-Every service binds to `127.0.0.1` only - a reverse proxy is required for clients to reach the server. The proxy only forwards HTTP: it needs no access to any file or directory of the `seafile` user, and its own user (e.g. `www-data`) needs no extra group membership.
+Every service binds to `127.0.0.1` only - a reverse proxy is required for clients to reach the server. Any proxy works; it only forwards HTTP and needs no access to any file or directory of the `seafile` user, and its own user (e.g. `www-data`) needs no extra group membership.
 
 Set the public address clients use in `seafile.env`, then restart the services - upload/download links and the notification websocket are generated from it:
 
@@ -93,78 +93,21 @@ SEAFILE_SERVER_HOSTNAME=seafile.example.com
 NOTIFICATION_SERVER_URL=wss://seafile.example.com/notification
 ```
 
-Route:
+What the proxy has to do, independent of which one:
 
-| Path | Backend | Notes |
+| Path | Backend | Requirements |
 |---|---|---|
-| `/` | `127.0.0.1:8000` | Seahub (gunicorn) - needs the original `Host` and `X-Forwarded-Proto`, or logins fail with a CSRF error |
-| `/seafhttp/` | `127.0.0.1:8082` | File server (upload/download) - strip the `/seafhttp` prefix |
-| `/notification/` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix, needs WebSocket (`Upgrade`/`Connection` headers) proxying |
+| `/` | `127.0.0.1:8000` | Seahub - pass the original `Host` and `X-Forwarded-Proto`, or logins fail with a CSRF error |
+| `/seafhttp/` | `127.0.0.1:8082` | File server - strip the `/seafhttp` prefix, no request body size limit, long timeouts |
+| `/notification/` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix, WebSocket (`Upgrade`/`Connection`) proxying |
 
-A complete nginx site (adjust domain and certificate paths):
+Pass `X-Forwarded-For` as well - Seahub's API rate limiting and the file server use it for the client address.
 
-```nginx
-map $http_upgrade $connection_upgrade {
-    default upgrade;
-    ''      close;
-}
+Tested configurations ship with the package in `/usr/share/doc/seafile-server/examples/` for nginx, Caddy and Apache ([debian/examples](https://github.com/dionysius/seafile-deb/tree/main/debian/examples) in the repository); the nginx one is also exercised by this package's CI. Install your proxy (`apt install nginx`, `caddy` or `apache2`), copy the example, and adjust the domain and certificate paths - each file's header says where it goes and which modules it needs.
 
-server {
-    listen 80;
-    listen [::]:80;
-    server_name seafile.example.com;
-    return 301 https://$host$request_uri;
-}
+If the proxy runs on the same host, you can order it after the seafile services: `systemctl edit seahub seafile-fileserver seafile-notification` and add `Before=nginx.service` (or your proxy's unit) under `[Unit]`.
 
-server {
-    listen 443 ssl;
-    listen [::]:443 ssl;
-    server_name seafile.example.com;
-
-    ssl_certificate     /etc/letsencrypt/live/seafile.example.com/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/seafile.example.com/privkey.pem;
-
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-
-    location / {
-        proxy_pass http://127.0.0.1:8000;
-        proxy_read_timeout 1200s;
-    }
-
-    # the trailing slashes strip the path prefix
-    location /seafhttp/ {
-        proxy_pass http://127.0.0.1:8082/;
-        client_max_body_size 0;
-        proxy_request_buffering off;
-        proxy_read_timeout 36000s;
-        proxy_send_timeout 36000s;
-    }
-
-    location /notification/ {
-        proxy_pass http://127.0.0.1:8083/;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection $connection_upgrade;
-    }
-}
-```
-
-The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. That block does not apply as-is: Seahub serves `/media` itself, and the files behind it are split between `/usr/lib/seahub/seahub/media` (everything shipped, including the collected assets) and `seahub-data` (uploaded avatars, custom branding), the latter readable by the `seafile` user only.
-
-Optionally, let nginx serve the shipped part directly (all CSS/JS bundles, images, fonts) and fall back to Seahub for the uploaded part - add inside the `443` server block:
-
-```nginx
-    location /media/ {
-        root /usr/lib/seahub/seahub;
-        try_files $uri @seahub;
-    }
-    location @seahub {
-        proxy_pass http://127.0.0.1:8000;
-    }
-```
+The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. Here Seahub serves `/media` itself; the shipped files (everything under `/usr/lib/seahub/seahub/media`, including the collected assets) are world-readable, while uploaded avatars and custom branding in `seahub-data` are readable by the `seafile` user only. To let nginx serve the shipped part directly and fall back to Seahub for the rest, uncomment the `/media/` block at the end of the nginx example.
 
 ### Service Management
 
