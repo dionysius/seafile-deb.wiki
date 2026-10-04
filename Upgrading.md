@@ -5,6 +5,16 @@ sudo apt update && sudo apt upgrade seafile-server seafile-server-data
 
 Schema migration happens automatically: `seafile-migrate.service` runs before the `seafile.target` units start, and applies whatever schema changes are needed for the new version - nothing to run by hand. **Databases are not backed up automatically before an upgrade** - back up `ccnet_db`/`seafile_db`/`seahub_db` and the object store yourself first if you want a rollback path.
 
+## From 13.0.25-1~alpha11 or Earlier
+
+`seafile.service` is now `seafile-server.service`, and the server units are bundled in `seafile.target`. The upgrade carries the enabled and running state over by itself. A drop-in made with `systemctl edit seafile` (e.g. `ReadWritePaths` for a relocated data directory) does not follow - move it to the new name:
+
+```bash
+sudo mv /etc/systemd/system/seafile.service.d /etc/systemd/system/seafile-server.service.d
+sudo systemctl daemon-reload
+sudo systemctl restart seafile.target
+```
+
 ## Downgrades
 
 Downgrading the *package* itself is fine (`apt install seafile-server=<older-version>`). What's refused is running an older package's migration against data that's already ahead of it - if you downgrade the package but keep the same data directory, the services will refuse to start until you either reinstall the newer package version or restore a backup that actually matches the older one.
