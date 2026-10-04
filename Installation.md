@@ -26,8 +26,6 @@ Optionally, for the read-only FUSE filesystem presenting libraries as regular fi
 sudo apt install seafile-fuse
 ```
 
-For a headless server (no web frontend), disable the `seahub` service after installing - see [Service Management](Configuration#service-management).
-
 ## Alternative: Pre-built Packages
 
 Download packages directly from the [releases section](https://github.com/dionysius/seafile-deb/releases) and verify signatures with the [signing key](https://github.com/dionysius/seafile-deb/blob/main/signing-key.pub):

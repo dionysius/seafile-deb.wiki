@@ -3,7 +3,7 @@
 sudo apt update && sudo apt upgrade seafile-server seafile-server-data
 ```
 
-Schema migration happens automatically: `seafile-migrate.service` runs before `seafile.service`/`seahub.service` start, and applies whatever schema changes are needed for the new version - nothing to run by hand. **Databases are not backed up automatically before an upgrade** - back up `ccnet_db`/`seafile_db`/`seahub_db` and the object store yourself first if you want a rollback path.
+Schema migration happens automatically: `seafile-migrate.service` runs before the `seafile.target` units start, and applies whatever schema changes are needed for the new version - nothing to run by hand. **Databases are not backed up automatically before an upgrade** - back up `ccnet_db`/`seafile_db`/`seahub_db` and the object store yourself first if you want a rollback path.
 
 ## Downgrades
 
@@ -21,7 +21,7 @@ The stamp is the same file the official docker deployment maintains, so data tak
 
 ```bash
 sudo -u seafile sh -c 'echo "12.0.15" > /var/lib/seafile/seafile-data/current_version'
-sudo systemctl restart seafile-migrate seafile seahub
+sudo systemctl restart seafile.target
 ```
 
 Get the version wrong here and the schema upgrade will be applied incorrectly - if you're not certain, treat this as a fresh restore instead (start from a known-good backup with its own correct stamp).

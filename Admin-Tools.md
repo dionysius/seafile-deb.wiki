@@ -3,7 +3,7 @@ A few admin commands ship on `PATH`, alongside the systemd-managed services. All
 
 ## seahub-reset-admin
 
-Creates or resets a Seahub superuser account. Needs `seafile.service` running (it talks to `seaf-server` over its RPC socket).
+Creates or resets a Seahub superuser account. Needs `seafile-server.service` running (it talks to `seaf-server` over its RPC socket).
 
 Interactively:
 
@@ -24,12 +24,12 @@ There's no automatic first-run admin account - run this once after the services 
 Garbage-collects orphaned blocks from the object store (deleted libraries, expired trash, etc.).
 
 ```bash
-sudo systemctl stop seafile seafile-fileserver seahub
+sudo systemctl stop seafile.target
 sudo seaf-gc
-sudo systemctl start seafile seafile-fileserver seahub
+sudo systemctl start seafile.target
 ```
 
-`seaf-gc` refuses to run while `seafile.service`, `seafile-fileserver.service`, `seahub.service`, `seafile-fuse.service` or `seafdav.service` are active - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
+`seaf-gc` refuses to run while `seafile-server.service`, `seafile-fileserver.service`, `seahub.service`, `seafile-fuse.service` or `seafdav.service` are active (stop `seafdav`/`seafile-fuse` too if you enabled them) - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
 
 Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` (also remove libraries deleted by users).
 
@@ -38,10 +38,10 @@ Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` 
 Checks (and optionally repairs) object store integrity, per-library. Same running-stack restriction as `seaf-gc` above.
 
 ```bash
-sudo systemctl stop seafile seafile-fileserver seahub
+sudo systemctl stop seafile.target
 sudo seaf-fsck              # check only
 sudo seaf-fsck --repair     # check and repair
-sudo systemctl start seafile seafile-fileserver seahub
+sudo systemctl start seafile.target
 ```
 
 ## seaf-dbctl

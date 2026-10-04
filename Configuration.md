@@ -28,7 +28,7 @@ GRANT ALL PRIVILEGES ON `seahub_db`.* TO 'seafile'@'127.0.0.1';
 FLUSH PRIVILEGES;
 ```
 
-A database-scoped `GRANT ALL PRIVILEGES` works even before the database exists - MySQL/MariaDB records it, and the grantee can then `CREATE DATABASE` that specific name. The first start of `seafile.service` creates the databases and loads the schema automatically.
+A database-scoped `GRANT ALL PRIVILEGES` works even before the database exists - MySQL/MariaDB records it, and the grantee can then `CREATE DATABASE` that specific name. The first start of `seafile.target` creates the databases and loads the schema automatically.
 
 **Option B - create the databases yourself** (if you'd rather not grant `CREATE` to the application user):
 
@@ -72,10 +72,10 @@ openssl rand -hex 32
 ### Start the Services
 
 ```bash
-sudo systemctl restart seafile seafile-fileserver seafile-notification seahub seafevents
+sudo systemctl start seafile.target
 ```
 
-`seafile-migrate.service` runs automatically before `seafile`/`seahub` start - it creates the database schema on first start (or applies schema upgrades after a package upgrade) and is safe to re-run on every start; it's a no-op once the data is already at the installed version.
+`seafile-migrate.service` runs automatically before the server starts - it creates the database schema on first start (or applies schema upgrades after a package upgrade) and is safe to re-run on every start; it's a no-op once the data is already at the installed version.
 
 Create the first admin account once the services are up - see [Admin Tools](Admin-Tools#seahub-reset-admin).
 
@@ -85,7 +85,7 @@ Create the first admin account once the services are up - see [Admin Tools](Admi
 
 Every service binds to `127.0.0.1` only - a reverse proxy is required for clients to reach the server. Any proxy works; it only forwards HTTP and needs no access to any file or directory of the `seafile` user, and its own user (e.g. `www-data`) needs no extra group membership.
 
-Set the public address clients use in `seafile.env`, then restart the services - upload/download links and the notification websocket are generated from it:
+Set the public address clients use in `seafile.env`, then `systemctl restart seafile.target` - upload/download links and the notification websocket are generated from it:
 
 ```ini
 SEAFILE_SERVER_PROTOCOL=https
@@ -112,22 +112,25 @@ The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary
 
 ### Service Management
 
+`seafile.target` is the server: start, stop and restart it as a whole, it is enabled to start at boot.
+
+```bash
+sudo systemctl restart seafile.target
+```
+
 | Unit | Purpose |
 |---|---|
-| `seafile.service` | `seaf-server` - the core storage/sync daemon |
+| `seafile.target` | Bundles the units below up to `seafevents` |
+| `seafile-server.service` | `seaf-server` - the core storage/sync daemon |
 | `seafile-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
 | `seafile-notification.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
 | `seahub.service` | The web frontend |
 | `seafevents.service` | Background tasks: async email, search indexing, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
-| `seafdav.service` | Optional WebDAV server, disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
-| `seafile-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), disabled by default |
+| `seafdav.service` | Optional WebDAV server, outside `seafile.target` and disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
+| `seafile-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
 
-For a headless server, disable `seahub`:
-
-```bash
-sudo systemctl disable --now seahub
-```
+The bundled units can still be managed individually: `seafile.target` only starts its members while they are enabled, so `systemctl disable <unit>` takes one out of it.
 
 ## Advanced Configuration
 
@@ -148,7 +151,7 @@ See [Admin Tools](Admin-Tools) for `seaf-gc` (garbage collection), `seaf-fsck` (
 Back up the two `*-data` directories together with the three databases. To relocate one of them (e.g. to `/srv`), stop the services, move the directory, point the variable at the new location and allow the sandboxed units to write there:
 
 ```bash
-sudo systemctl stop seafile seafile-fileserver seafile-notification seahub seafevents seafdav
+sudo systemctl stop seafile.target seafdav
 sudo mv /var/lib/seafile/seahub-data /srv/seahub-data
 sudo -e /etc/seafile/seafile.env   # SEAHUB_DATA_DIR=/srv/seahub-data
 sudo systemctl edit seahub seafile-migrate
@@ -159,7 +162,7 @@ sudo systemctl edit seahub seafile-migrate
 ReadWritePaths=/srv/seahub-data
 ```
 
-`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seafile`, `seafile-fileserver`, `seafile-migrate` and `seafdav`.
+`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seafile-server`, `seafile-fileserver`, `seafile-migrate` and `seafdav`.
 
 ### Custom Branding
 
