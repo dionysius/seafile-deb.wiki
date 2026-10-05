@@ -106,7 +106,7 @@ Pass `X-Forwarded-For` as well - Seahub's API rate limiting and the file server 
 
 Tested configurations ship with the package in `/usr/share/doc/seafile-server/examples/` for nginx, Caddy and Apache ([debian/examples](https://github.com/dionysius/seafile-deb/tree/main/debian/examples) in the repository); the nginx one is also exercised by this package's CI. Install your proxy (`apt install nginx`, `caddy` or `apache2`), copy the example, and adjust the domain and certificate paths - each file's header says where it goes and which modules it needs.
 
-If the proxy runs on the same host, you can order it after the seafile services: `systemctl edit seahub seafile-fileserver seafile-notification` and add `Before=nginx.service` (or your proxy's unit) under `[Unit]`.
+If the proxy runs on the same host, you can order it after the seafile services: `systemctl edit seahub seaf-fileserver seaf-notification-server` and add `Before=nginx.service` (or your proxy's unit) under `[Unit]`.
 
 The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. Here Seahub serves `/media` itself; the shipped files (everything under `/usr/lib/seahub/seahub/media`, including the collected assets) are world-readable, while uploaded avatars and custom branding in `seahub-data` are readable by the `seafile` user only. To let nginx serve the shipped part directly and fall back to Seahub for the rest, uncomment the `/media/` block at the end of the nginx example.
 
@@ -121,14 +121,14 @@ sudo systemctl restart seafile.target
 | Unit | Purpose |
 |---|---|
 | `seafile.target` | Bundles the units below up to `seafevents` |
-| `seafile-server.service` | `seaf-server` - the core storage/sync daemon |
-| `seafile-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
-| `seafile-notification.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
+| `seaf-server.service` | `seaf-server` - the core storage/sync daemon |
+| `seaf-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
+| `seaf-notification-server.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
 | `seahub.service` | The web frontend |
 | `seafevents.service` | Background tasks: async email, search indexing, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
 | `seafdav.service` | Optional WebDAV server, outside `seafile.target` and disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
-| `seafile-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
+| `seaf-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
 
 The bundled units can still be managed individually: `seafile.target` only starts its members while they are enabled, so `systemctl disable <unit>` takes one out of it.
 
@@ -162,7 +162,7 @@ sudo systemctl edit seahub seafile-migrate
 ReadWritePaths=/srv/seahub-data
 ```
 
-`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seafile-server`, `seafile-fileserver`, `seafile-migrate` and `seafdav`.
+`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seaf-server`, `seaf-fileserver`, `seafile-migrate` and `seafdav`.
 
 ### Custom Branding
 

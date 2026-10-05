@@ -3,7 +3,7 @@ A few admin commands ship on `PATH`, alongside the systemd-managed services. All
 
 ## seahub-reset-admin
 
-Creates or resets a Seahub superuser account. Needs `seafile-server.service` running (it talks to `seaf-server` over its RPC socket).
+Creates or resets a Seahub superuser account. Needs `seaf-server.service` running (it talks to `seaf-server` over its RPC socket).
 
 Interactively:
 
@@ -29,7 +29,7 @@ sudo seaf-gc
 sudo systemctl start seafile.target
 ```
 
-`seaf-gc` refuses to run while `seafile-server.service`, `seafile-fileserver.service`, `seahub.service`, `seafile-fuse.service` or `seafdav.service` are active (stop `seafdav`/`seafile-fuse` too if you enabled them) - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
+`seaf-gc` refuses to run while `seaf-server.service`, `seaf-fileserver.service`, `seahub.service`, `seaf-fuse.service` or `seafdav.service` are active (stop `seafdav`/`seaf-fuse` too if you enabled them) - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
 
 Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` (also remove libraries deleted by users).
 
