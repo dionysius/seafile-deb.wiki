@@ -37,6 +37,6 @@ sudo apt install -f  # install any missing dependencies
 
 ## Post-Installation
 
-None of the services start automatically after a fresh install - they need a database and secrets configured first.
+The server is installed disabled and nothing starts after a fresh install - it needs a database and secrets configured first, then you enable it.
 
 **Next step:** see [Configuration](Configuration) to set up the database, secrets and reverse proxy, then start the services.

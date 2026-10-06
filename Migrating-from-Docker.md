@@ -49,10 +49,10 @@ sudo chown -R seafile:seafile /var/lib/seafile/seafile-data /var/lib/seafile/sea
 sudo chmod -R u+rwX,g+rX,o-rwx /var/lib/seafile/seafile-data /var/lib/seafile/seahub-data
 ```
 
-Start the services:
+Enable and start the server:
 
 ```bash
-sudo systemctl start seafile.target
+sudo systemctl enable --now seafile.target
 ```
 
 `seafile-migrate` reads the `current_version` stamp that came with the data: same version as the package - nothing to do; older - the schema upgrades run, exactly as they would on a package upgrade. Point the reverse proxy at the new host as described in [Configuration](Configuration#network-access-reverse-proxy), then log in with your existing accounts.

@@ -71,8 +71,10 @@ openssl rand -hex 32
 
 ### Start the Services
 
+The server is installed disabled. Once the database and secrets are configured, enable it - this starts it now and at every boot:
+
 ```bash
-sudo systemctl start seafile.target
+sudo systemctl enable --now seafile.target
 ```
 
 `seafile-migrate.service` runs automatically before the server starts - it creates the database schema on first start (or applies schema upgrades after a package upgrade) and is safe to re-run on every start; it's a no-op once the data is already at the installed version.
@@ -112,7 +114,7 @@ The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary
 
 ### Service Management
 
-`seafile.target` is the server: start, stop and restart it as a whole, it is enabled to start at boot.
+`seafile.target` is the server: start, stop and restart it as a whole. It is installed disabled and starts at boot once enabled (see [Start the Services](#start-the-services)).
 
 ```bash
 sudo systemctl restart seafile.target
