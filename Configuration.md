@@ -127,7 +127,7 @@ sudo systemctl restart seafile.target
 | `seaf-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
 | `seaf-notification-server.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
 | `seahub.service` | The web frontend |
-| `seafevents.service` | Background tasks: async email, search indexing, statistics, library auto-expiry |
+| `seafevents.service` | Background tasks: async email, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
 | `seafdav.service` | Optional WebDAV server, outside `seafile.target` and disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
 | `seaf-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
