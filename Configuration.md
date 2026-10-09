@@ -166,6 +166,23 @@ ReadWritePaths=/srv/seahub-data
 
 `SEAFILE_DATA_DIR` works the same way, with the drop-in on `seaf-server`, `seaf-fileserver`, `seafile-migrate` and `seafdav`. A symlink left in place of the directory needs the same drop-ins, naming the symlink's target.
 
+### FUSE Mountpoint
+
+`seaf-fuse.service` mounts the libraries on `/var/lib/seafile/seafile-fuse`, inside the `0750` state directory, so only the `seafile` user reaches them, `allow_other` or not. To export the tree (Samba, NFS, other local users), mount it elsewhere with a drop-in (`sudo systemctl edit seaf-fuse`):
+
+```ini
+[Service]
+Environment=SEAFILE_FUSE_OPTS="-o allow_other"
+StateDirectory=
+StateDirectory=seafile
+ExecStart=
+ExecStart=/usr/lib/seafile/bin/seaf-fuse -f -F %E/seafile -c %S/seafile/ccnet -d ${SEAFILE_DATA_DIR} -l - $SEAFILE_FUSE_OPTS /srv/seafile-fuse
+ExecStopPost=
+ExecStopPost=-/usr/bin/fusermount -uz /srv/seafile-fuse
+```
+
+Create the mountpoint with `sudo install -d -o seafile -g seafile /srv/seafile-fuse` and allow `allow_other` with `user_allow_other` in `/etc/fuse.conf`.
+
 ### Custom Branding
 
 Logo, favicon and login background are uploaded in System Admin > Settings and stored in `seahub-data/custom/`. Templates can be overridden by copying them from `/usr/lib/seahub/seahub/seahub/templates/` to `seahub-data/custom/templates/` under the same relative path, e.g. `seahub-data/custom/templates/shibboleth/success.html`.
