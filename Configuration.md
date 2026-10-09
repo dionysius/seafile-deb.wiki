@@ -58,6 +58,12 @@ SEAFILE_MYSQL_DB_PASSWORD=<the password you chose above>
 
 The `SEAFILE_MYSQL_DB_CCNET_DB_NAME`/`SEAFILE_MYSQL_DB_SEAFILE_DB_NAME`/`SEAFILE_MYSQL_DB_SEAHUB_DB_NAME` variables only need changing if you used different database names than the defaults shown above.
 
+### Cache Backend
+
+The shipped `seafile.env` uses the local redis installed with the package (`redis-server` is a recommended dependency). For an external redis, install with `--no-install-recommends` and set `REDIS_HOST`/`REDIS_PORT`/`REDIS_PASSWORD`. `CACHE_PROVIDER=memcached` still works for Seahub only and loses the features that depend on redis; upstream: "We strongly recommend switching to Redis if you are currently using Memcached."
+
+The cache holds nothing that needs to survive, so switching between the two is safe at any time: change `seafile.env`, then `systemctl restart seafile.target`.
+
 ### Generate Secrets
 
 Two secrets must be set before Seahub will start, both 32+ byte random hex strings:
