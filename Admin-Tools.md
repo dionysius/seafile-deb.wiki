@@ -54,4 +54,6 @@ The one time you would: recovering from an interrupted upgrade (a crash or timeo
 sudo seaf-dbctl upgrade
 ```
 
+A schema step that fails with a real SQL error (anything other than a statement that was already applied) stops `seafile-migrate` before the stamp advances, and the services stay down. `journalctl -u seafile-migrate` shows the failing statement. Fix the cause and restart `seafile.target` to retry the same step. If the statement can't succeed as written, apply the change by hand and write that step's version into the stamp, the same way as for a [missing stamp](Upgrading#no-version-stamp).
+
 If your data directory has no version stamp at all but already contains data (e.g. a restored backup that predates this packaging), `seaf-dbctl`/`seafile-migrate` refuse to guess - see [Upgrading](Upgrading#no-version-stamp) for how to resolve that.
