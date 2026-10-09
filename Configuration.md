@@ -101,7 +101,7 @@ What the proxy has to do, independent of which one:
 |---|---|---|
 | `/` | `127.0.0.1:8000` | Seahub - pass the original `Host` and `X-Forwarded-Proto`, or logins fail with a CSRF error |
 | `/seafhttp/` | `127.0.0.1:8082` | File server - strip the `/seafhttp` prefix, no request body size limit, long timeouts |
-| `/notification/` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix, WebSocket (`Upgrade`/`Connection`) proxying |
+| `/notification`, `/notification/ping` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix (`/notification` → `/`, `/notification/ping` → `/ping`), WebSocket (`Upgrade`/`Connection`) proxying |
 | `/seafdav/`, `/:dir_browser/` | `127.0.0.1:8080` | WebDAV, only with `seafdav.service` enabled - keep the path (it must match `share_name` in `seafdav.conf`), no request body size limit, long timeouts; `/:dir_browser/` serves the assets of the directory listing in a browser |
 
 Pass `X-Forwarded-For` as well - Seahub's API rate limiting and the file server use it for the client address.
