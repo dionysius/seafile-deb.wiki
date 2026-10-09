@@ -128,14 +128,14 @@ sudo systemctl restart seafile.target
 
 | Unit | Purpose |
 |---|---|
-| `seafile.target` | Bundles the units below up to `seafevents` |
+| `seafile.target` | Bundles the units below up to `seafevents`, and `seafdav` once enabled |
 | `seaf-server.service` | `seaf-server` - the core storage/sync daemon |
 | `seaf-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
 | `seaf-notification-server.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
 | `seahub.service` | The web frontend |
 | `seafevents.service` | Background tasks: async email, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
-| `seafdav.service` | Optional WebDAV server, outside `seafile.target` and disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
+| `seafdav.service` | Optional WebDAV server, part of `seafile.target` once enabled and disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
 | `seaf-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
 
 The bundled units can still be managed individually: `seafile.target` only starts its members while they are enabled, so `systemctl disable <unit>` takes one out of it.
@@ -159,7 +159,7 @@ See [Admin Tools](Admin-Tools) for `seaf-gc` (garbage collection), `seaf-fsck` (
 Back up the two `*-data` directories together with the three databases. To relocate one of them (e.g. to `/srv`), stop the services, move the directory, point the variable at the new location and allow the sandboxed units to write there:
 
 ```bash
-sudo systemctl stop seafile.target seafdav
+sudo systemctl stop seafile.target
 sudo mv /var/lib/seafile/seahub-data /srv/seahub-data
 sudo -e /etc/seafile/seafile.env   # SEAHUB_DATA_DIR=/srv/seahub-data
 sudo systemctl edit seahub seafile-migrate

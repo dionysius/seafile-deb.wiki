@@ -29,7 +29,7 @@ sudo seaf-gc
 sudo systemctl start seafile.target
 ```
 
-`seaf-gc` refuses to run while `seaf-server.service`, `seaf-fileserver.service`, `seahub.service`, `seaf-fuse.service` or `seafdav.service` are active (stop `seafdav`/`seaf-fuse` too if you enabled them) - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
+`seaf-gc` refuses to run while `seaf-server.service`, `seaf-fileserver.service`, `seahub.service`, `seaf-fuse.service` or `seafdav.service` are active (stop `seaf-fuse` too if you use it) - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
 
 Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` (also remove libraries deleted by users), `--rm-fs`/`-R` (also remove unreferenced fs objects, not only blocks).
 
@@ -54,6 +54,6 @@ The one time you would: recovering from an interrupted upgrade (a crash or timeo
 sudo seaf-dbctl upgrade
 ```
 
-A schema step that fails with a real SQL error (anything other than a statement that was already applied) stops `seafile-migrate` before the stamp advances, and the services stay down. `journalctl -u seafile-migrate` shows the failing statement. Fix the cause and restart `seafile.target` to retry the same step. If the statement can't succeed as written, apply the change by hand and write that step's version into the stamp, the same way as for a [missing stamp](Upgrading#no-version-stamp).
+A schema step that fails with a real SQL error (anything other than a statement that was already applied) stops `seafile-migrate` before the stamp advances, and the services stay down, `seaf-fuse` included. `journalctl -u seafile-migrate` shows the failing statement. Fix the cause and restart `seafile.target` to retry the same step, then start `seaf-fuse` again if you use it. If the statement can't succeed as written, apply the change by hand and write that step's version into the stamp, the same way as for a [missing stamp](Upgrading#no-version-stamp).
 
 If your data directory has no version stamp at all but already contains data (e.g. a restored backup that predates this packaging), `seaf-dbctl`/`seafile-migrate` refuse to guess - see [Upgrading](Upgrading#no-version-stamp) for how to resolve that.

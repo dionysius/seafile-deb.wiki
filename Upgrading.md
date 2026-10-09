@@ -3,7 +3,7 @@
 sudo apt update && sudo apt upgrade seafile-server seafile-server-data
 ```
 
-Schema migration happens automatically: `seafile-migrate.service` runs before the `seafile.target` units start, and applies whatever schema changes are needed for the new version - nothing to run by hand. **Databases are not backed up automatically before an upgrade** - back up `ccnet_db`/`seafile_db`/`seahub_db` and the object store yourself first if you want a rollback path.
+Schema migration happens automatically: `seafile-migrate.service` runs before the `seafile.target` units start, and applies whatever schema changes are needed for the new version - nothing to run by hand. When a schema change is due, it first stops the services still running and starts them again once the migration succeeded. **Databases are not backed up automatically before an upgrade** - back up `ccnet_db`/`seafile_db`/`seahub_db` and the object store yourself first if you want a rollback path.
 
 ## Downgrades
 
