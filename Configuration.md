@@ -164,7 +164,7 @@ sudo systemctl edit seahub seafile-migrate
 ReadWritePaths=/srv/seahub-data
 ```
 
-`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seaf-server`, `seaf-fileserver`, `seafile-migrate` and `seafdav`.
+`SEAFILE_DATA_DIR` works the same way, with the drop-in on `seaf-server`, `seaf-fileserver`, `seafile-migrate` and `seafdav`. A symlink left in place of the directory needs the same drop-ins, naming the symlink's target.
 
 ### Custom Branding
 
