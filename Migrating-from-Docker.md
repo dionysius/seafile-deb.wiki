@@ -38,7 +38,7 @@ SQL
 sudo mysql < databases.sql
 ```
 
-Configure as in [Configuration](Configuration), but with the values from `settings.txt` instead of new ones - `JWT_PRIVATE_KEY`, `SEAFILE_SERVER_PROTOCOL` and `SEAFILE_SERVER_HOSTNAME` into `seafile.env`, `SECRET_KEY` into `seahub_settings.py`. Reusing `SECRET_KEY` keeps existing sessions and tokens valid. Carry over any option you had added to docker's `seafile.conf`/`seahub_settings.py` into the package's files; don't replace them wholesale, they are structured differently (`seafile.conf`'s `[database]` block in particular must stay).
+Configure as in [Configuration](Configuration), but with the values from `settings.txt` instead of new ones - `JWT_PRIVATE_KEY`, `SEAFILE_SERVER_PROTOCOL` and `SEAFILE_SERVER_HOSTNAME` into `seafile.env`, `SECRET_KEY` into `seahub_settings.py`. Reusing `SECRET_KEY` keeps existing sessions and tokens valid. Carry over any option you had added to docker's `seafile.conf`/`seahub_settings.py`/`seafevents.conf` into the package's files; don't replace them wholesale, they are structured differently (`seafile.conf`'s `[database]` block in particular must stay).
 
 Put the data in place (the state directory doesn't exist before the first start):
 
