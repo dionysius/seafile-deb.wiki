@@ -31,7 +31,7 @@ sudo systemctl start seafile.target
 
 `seaf-gc` refuses to run while `seaf-server.service`, `seaf-fileserver.service`, `seahub.service`, `seaf-fuse.service` or `seafdav.service` are active (stop `seafdav`/`seaf-fuse` too if you enabled them) - it needs exclusive access to the object store. This is a limitation of the community edition itself, not something this packaging can work around, and there's no automatic schedule - run it by hand or set up your own cron job, on whatever cadence suits your library sizes and churn.
 
-Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` (also remove libraries deleted by users).
+Common options: `--dry-run`/`-D` (report without deleting), `--rm-deleted`/`-r` (also remove libraries deleted by users), `--rm-fs`/`-R` (also remove unreferenced fs objects, not only blocks).
 
 ## seaf-fsck
 
