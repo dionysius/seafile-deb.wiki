@@ -17,7 +17,7 @@ The data directory's schema version is tracked in a stamp file (`$SEAFILE_DATA_D
 existing $SEAFILE_DATA_DIR data has no version stamp
 ```
 
-The stamp is the same file the official docker deployment maintains, so data taken from docker carries it already (see [Migrating from Docker](Migrating-from-Docker)). Data from a manual tarball install has none. If you know exactly which Seafile version that data was last run against, write it into the stamp file yourself and retry:
+The stamp is the same file the official docker deployment maintains, so data taken from docker carries it already (see [Migrating from Docker](Migrating-from-Docker)). Data from a manual tarball install has none (see [Migrating from a Manual Install](Migrating-from-a-Manual-Install)). If you know exactly which Seafile version that data was last run against, write it into the stamp file yourself and retry:
 
 ```bash
 sudo -u seafile sh -c 'echo "12.0.15" > /var/lib/seafile/seafile-data/current_version'
