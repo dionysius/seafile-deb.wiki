@@ -9,6 +9,9 @@ All configuration lives under `/etc/seafile/`, mode `0500` owned by `seafile:sea
 - `seafile.conf` - `seaf-server`/file server tuning (upload limits, quotas, history retention, library trash expiry).
 - `seahub_settings.py` - Seahub (Django) settings: email, self-registration, session policy, thumbnails, and more.
 - `gunicorn.conf.py` - the gunicorn server running Seahub.
+- `seafevents.conf` - background tasks: email notifications, statistics, file history, library auto-expiry.
+- `seafdav.conf` - the WebDAV address shown in the user profile; the WebDAV server itself is set up in `seafile.env`.
+- `seafile_ai_config.yaml` - empty, only present so Seahub doesn't warn about it missing; Seafile AI isn't part of these packages.
 
 These are managed with `ucf`, so local edits survive package upgrades (a three-way merge, same as `dpkg`'s own conffile handling).
 
@@ -205,7 +208,7 @@ See [Upgrading](Upgrading) for what happens automatically on a package upgrade, 
 
 ### Login fails with "CSRF verification failed"
 
-The reverse proxy doesn't pass the original `Host` header or `X-Forwarded-Proto` to Seahub - see the [nginx site](#network-access-reverse-proxy) above.
+The reverse proxy doesn't pass the original `Host` header or `X-Forwarded-Proto` to Seahub - see the [nginx site](#network-access-reverse-proxy) above. If the proxy can't pass the original `Host`, list the public origin in `CSRF_TRUSTED_ORIGINS` in `seafile.env`.
 
 ### Uploads or downloads fail, or links point to `localhost`
 
