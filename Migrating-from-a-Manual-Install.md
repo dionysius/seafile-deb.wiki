@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD041 -->
-Moving a server installed from upstream's tar.gz (the [binary install](https://manual.seafile.com/13.0/setup_binary/installation/)) to this package on the same host. The three databases stay where they are, the object store and `seahub-data` move to the package's locations, and the configuration moves to `/etc/seafile` in a different structure.
+Moving a server installed from upstream's tar.gz (the [binary install](https://manual.seafile.com/14.0/setup_binary/installation/)) to this package on the same host. The three databases stay where they are, the object store and `seahub-data` move to the package's locations, and the configuration moves to `/etc/seafile` in a different structure.
 
 ## Before You Start
 
@@ -9,7 +9,7 @@ Moving a server installed from upstream's tar.gz (the [binary install](https://m
 
 ## Remove the Old Units
 
-The manual's [autostart guide](https://manual.seafile.com/13.0/setup_binary/start_seafile_at_system_bootup/) creates `/etc/systemd/system/seafile.service` and `seahub.service`. A unit file in `/etc/systemd/system` takes precedence over the package's unit of the same name, so stop and remove them before installing:
+The manual's [autostart guide](https://manual.seafile.com/14.0/setup_binary/start_seafile_at_system_bootup/) creates `/etc/systemd/system/seafile.service` and `seahub.service`. A unit file in `/etc/systemd/system` takes precedence over the package's unit of the same name, so stop and remove them before installing:
 
 ```bash
 sudo systemctl disable --now seahub seafile
@@ -34,7 +34,7 @@ Configure as in [Configuration](Configuration), with the values from the old ins
 | `TIME_ZONE` in `conf/.env` | `TIME_ZONE` in `seahub_settings.py`; Seahub doesn't read it from the environment, so the old value never applied |
 | `CACHES` in `conf/seahub_settings.py` | `CACHE_PROVIDER` with `REDIS_*` or `MEMCACHED_*` in `seafile.env`. Without `CACHES` the old Seahub used a file-based cache, so a memcached on the host wasn't necessarily in use |
 | No `use_go_fileserver = true` in `conf/seafile.conf` (the C file server) | `ENABLE_GO_FILESERVER=true` in `seafile.env` runs the Go file server, which ignores `max_download_dir_size`; `false` keeps the C one |
-| `enabled = true` in `conf/seafdav.conf` | `sudo systemctl enable --now seafdav` |
+| `enabled = true` in `conf/seafdav.conf` or `ENABLE_SEAFDAV=true` in `conf/.env` | `ENABLE_SEAFDAV=true` in `seafile.env` |
 
 Carry over any other option you had added to `seafile.conf`/`seahub_settings.py`/`seafevents.conf` (e.g. the `[SEAHUB EMAIL]` and `[STATISTICS]` sections) into the package's files; don't replace them wholesale, they are structured differently (`seafile.conf`'s `[database]` block in particular must stay).
 

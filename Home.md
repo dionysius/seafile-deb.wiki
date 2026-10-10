@@ -3,7 +3,7 @@ Welcome to the **seafile-deb** wiki!
 
 This wiki covers installing and configuring [Seafile Community Edition](https://www.seafile.com) from native Debian packages, without Docker. The [seafile-deb project](https://github.com/dionysius/seafile-deb) builds the server from source and integrates it with systemd — no bundled supervisor, no docker.
 
-The guides here are focused on topics specific to these packages. For everything else, see the [official Seafile manual](https://manual.seafile.com/13.0/). Docker-specific instructions from the official documentation don't apply to this native install — use the guides here for package-specific setup instead.
+The guides here are focused on topics specific to these packages. For everything else, see the [official Seafile manual](https://manual.seafile.com/14.0/). Docker-specific instructions from the official documentation don't apply to this native install — use the guides here for package-specific setup instead.
 
 ## Getting Started
 
@@ -16,7 +16,7 @@ The guides here are focused on topics specific to these packages. For everything
 
 ## Resources
 
-- [Official Seafile Manual](https://manual.seafile.com/13.0/) - Feature and configuration reference
+- [Official Seafile Manual](https://manual.seafile.com/14.0/) - Feature and configuration reference
 - [APT Repository](https://apt.crunchy.run/seafile/) - Package downloads and repository information
 - [GitHub Repository](https://github.com/dionysius/seafile-deb) - Source code and releases
 

@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD041 -->
-Moving an existing deployment from the [official docker images](https://manual.seafile.com/13.0/setup/setup_ce_by_docker/) to this package. The data formats are identical: the object store, the `current_version` stamp, `seahub-data` and the three databases carry over unchanged - only the locations and the configuration mechanism differ.
+Moving an existing deployment from the [official docker images](https://manual.seafile.com/14.0/setup/setup_ce_by_docker/) to this package. The data formats are identical: the object store, the `current_version` stamp, `seahub-data` and the three databases carry over unchanged - only the locations and the configuration mechanism differ.
 
 ## Before You Start
 
@@ -16,7 +16,7 @@ docker compose stop seafile
 mkdir ~/seafile-export && cd ~/seafile-export
 docker exec seafile-mysql mariadb-dump -uroot -p'<INIT_SEAFILE_MYSQL_ROOT_PASSWORD from .env>' --databases ccnet_db seafile_db seahub_db > databases.sql
 tar -C /opt/seafile-data/seafile -czf data.tar.gz seafile-data seahub-data/avatars seahub-data/custom
-grep -E '^(JWT_PRIVATE_KEY|SEAFILE_SERVER_PROTOCOL|SEAFILE_SERVER_HOSTNAME)=' /opt/seafile/.env > settings.txt
+grep -E '^(JWT_PRIVATE_KEY|SEAFILE_SERVER_PROTOCOL|SEAFILE_SERVER_HOSTNAME|ENABLE_SEAFDAV)=' /opt/seafile/.env > settings.txt
 grep '^SECRET_KEY' /opt/seafile-data/seafile/conf/seahub_settings.py >> settings.txt
 cp /opt/seafile-data/seafile/conf/seafile.conf /opt/seafile-data/seafile/conf/seahub_settings.py .
 ```
@@ -38,7 +38,7 @@ SQL
 sudo mysql < databases.sql
 ```
 
-Configure as in [Configuration](Configuration), but with the values from `settings.txt` instead of new ones - `JWT_PRIVATE_KEY`, `SEAFILE_SERVER_PROTOCOL` and `SEAFILE_SERVER_HOSTNAME` into `seafile.env`, `SECRET_KEY` into `seahub_settings.py`. Reusing `SECRET_KEY` keeps existing sessions and tokens valid. Carry over any option you had added to docker's `seafile.conf`/`seahub_settings.py`/`seafevents.conf` into the package's files; don't replace them wholesale, they are structured differently (`seafile.conf`'s `[database]` block in particular must stay).
+Configure as in [Configuration](Configuration), but with the values from `settings.txt` instead of new ones - `JWT_PRIVATE_KEY`, `SEAFILE_SERVER_PROTOCOL`, `SEAFILE_SERVER_HOSTNAME` and `ENABLE_SEAFDAV` into `seafile.env`, `SECRET_KEY` into `seahub_settings.py`. Reusing `SECRET_KEY` keeps existing sessions and tokens valid. Carry over any option you had added to docker's `seafile.conf`/`seahub_settings.py`/`seafevents.conf` into the package's files; don't replace them wholesale, they are structured differently (`seafile.conf`'s `[database]` block in particular must stay).
 
 Put the data in place (the state directory doesn't exist before the first start):
 

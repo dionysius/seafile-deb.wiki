@@ -108,7 +108,7 @@ What the proxy has to do, independent of which one:
 | `/` | `127.0.0.1:8000` | Seahub - pass the original `Host` and `X-Forwarded-Proto`, or logins fail with a CSRF error |
 | `/seafhttp/` | `127.0.0.1:8082` | File server - strip the `/seafhttp` prefix, no request body size limit, long timeouts |
 | `/notification`, `/notification/ping` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix (`/notification` → `/`, `/notification/ping` → `/ping`), WebSocket (`Upgrade`/`Connection`) proxying |
-| `/seafdav/`, `/:dir_browser/` | `127.0.0.1:8080` | WebDAV, only with `seafdav.service` enabled - keep the path (it must match `share_name` in `seafdav.conf`), no request body size limit, long timeouts; `/:dir_browser/` serves the assets of the directory listing in a browser |
+| `/seafdav/`, `/:dir_browser/` | `127.0.0.1:8080` | WebDAV, only with `ENABLE_SEAFDAV=true` - keep the path, no request body size limit, long timeouts; `/:dir_browser/` serves the assets of the directory listing in a browser |
 
 Pass `X-Forwarded-For` as well - Seahub's API rate limiting and the file server use it for the client address.
 
@@ -116,7 +116,7 @@ Tested configurations ship with the package in `/usr/share/doc/seafile-server/ex
 
 If the proxy runs on the same host, you can order it after the seafile services: `systemctl edit seahub seaf-fileserver seaf-notification-server` and add `Before=nginx.service` (or your proxy's unit) under `[Unit]`.
 
-The [official manual's nginx guide](https://manual.seafile.com/13.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. Here Seahub serves `/media` itself; the shipped files (everything under `/usr/lib/seahub/seahub/media`, including the collected assets) are world-readable, while uploaded avatars and custom branding in `seahub-data` are readable by the `seafile` user only. To let nginx serve the shipped part directly and fall back to Seahub for the rest, uncomment the `/media/` block at the end of the nginx example.
+The [official manual's nginx guide](https://manual.seafile.com/14.0/setup_binary/https_with_nginx/) additionally serves `/media` straight from the install directory. Here Seahub serves `/media` itself; the shipped files (everything under `/usr/lib/seahub/seahub/media`, including the collected assets) are world-readable, while uploaded avatars and custom branding in `seahub-data` are readable by the `seafile` user only. To let nginx serve the shipped part directly and fall back to Seahub for the rest, uncomment the `/media/` block at the end of the nginx example.
 
 ### Service Management
 
@@ -128,14 +128,14 @@ sudo systemctl restart seafile.target
 
 | Unit | Purpose |
 |---|---|
-| `seafile.target` | Bundles the units below up to `seafevents`, and `seafdav` once enabled |
+| `seafile.target` | Bundles the units below up to `seafevents`, and `seafdav` |
 | `seaf-server.service` | `seaf-server` - the core storage/sync daemon |
 | `seaf-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
 | `seaf-notification-server.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
 | `seahub.service` | The web frontend |
 | `seafevents.service` | Background tasks: async email, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
-| `seafdav.service` | Optional WebDAV server, part of `seafile.target` once enabled and disabled by default - enable with `systemctl enable --now seafdav`, settings in `seafdav.conf` |
+| `seafdav.service` | WebDAV server; only runs while `ENABLE_SEAFDAV=true`, which also shows the WebDAV password option in the user profile. Library names carry an id suffix |
 | `seaf-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
 
 The bundled units can still be managed individually: `seafile.target` only starts its members while they are enabled, so `systemctl disable <unit>` takes one out of it.
