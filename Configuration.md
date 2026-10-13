@@ -12,6 +12,7 @@ All configuration lives under `/etc/seafile/`, mode `0500` owned by `seafile:sea
 - `seafevents.conf` - background tasks: email notifications, statistics, file history, library auto-expiry.
 - `seafdav.conf` - the WebDAV address shown in the user profile; the WebDAV server itself is set up in `seafile.env`.
 - `seafile_ai_config.yaml` - empty, only present so Seahub doesn't warn about it missing; Seafile AI isn't part of these packages.
+- `thumbnail-server.env` - limits and worker counts of the thumbnail server (`seafile-thumbnail-server` package only), see [Thumbnail Server](#thumbnail-server).
 
 These are managed with `ucf`, so local edits survive package upgrades (a three-way merge, same as `dpkg`'s own conffile handling).
 
@@ -112,6 +113,7 @@ What the proxy has to do, independent of which one:
 | `/seafhttp/` | `127.0.0.1:8082` | File server - strip the `/seafhttp` prefix, no request body size limit, long timeouts |
 | `/notification`, `/notification/ping` | `127.0.0.1:8083` | Notification server - strip the `/notification` prefix (`/notification` → `/`, `/notification/ping` → `/ping`), WebSocket (`Upgrade`/`Connection`) proxying |
 | `/seafdav/`, `/:dir_browser/` | `127.0.0.1:8080` | WebDAV, only with `ENABLE_SEAFDAV=true` - keep the path, no request body size limit, long timeouts; `/:dir_browser/` serves the assets of the directory listing in a browser |
+| `/thumbnail/` | `127.0.0.1:8088` | Thumbnail server, only with the `seafile-thumbnail-server` package - keep the path; without it Seahub serves `/thumbnail/` itself, see [Thumbnail Server](#thumbnail-server) |
 
 Pass `X-Forwarded-For` as well - Seahub's API rate limiting and the file server use it for the client address.
 
@@ -131,7 +133,7 @@ sudo systemctl restart seafile.target
 
 | Unit | Purpose |
 |---|---|
-| `seafile.target` | Bundles the units below up to `seafevents`, and `seafdav` |
+| `seafile.target` | Bundles the units below up to `seafevents`, `seafdav` and `seaf-thumbnail-server` |
 | `seaf-server.service` | `seaf-server` - the core storage/sync daemon |
 | `seaf-fileserver.service` | Go file server (upload/download); only runs while `ENABLE_GO_FILESERVER=true` in `seafile.env` |
 | `seaf-notification-server.service` | Real-time notification server; only runs while `ENABLE_NOTIFICATION_SERVER=true` |
@@ -139,6 +141,7 @@ sudo systemctl restart seafile.target
 | `seafevents.service` | Background tasks: async email, statistics, library auto-expiry |
 | `seafile-migrate.service` | Database schema init/upgrade one-shot; not meant to be managed directly |
 | `seafdav.service` | WebDAV server; only runs while `ENABLE_SEAFDAV=true`, which also shows the WebDAV password option in the user profile. Library names carry an id suffix |
+| `seaf-thumbnail-server.service` | Thumbnail server (`seafile-thumbnail-server` package only) |
 | `seaf-fuse.service` | Optional read-only FUSE mount (`seafile-fuse` package only), outside `seafile.target` and disabled by default |
 
 The bundled units can still be managed individually: `seafile.target` only starts its members while they are enabled, so `systemctl disable <unit>` takes one out of it.
@@ -191,6 +194,22 @@ ExecStopPost=-/usr/bin/fusermount -uz /srv/seafile-fuse
 ```
 
 Create the mountpoint with `sudo install -d -o seafile -g seafile /srv/seafile-fuse` and allow `allow_other` with `user_allow_other` in `/etc/fuse.conf`.
+
+### Thumbnail Server
+
+The optional `seafile-thumbnail-server` package (see [Installation](Installation)) adds thumbnails for more file types and takes over generating them for the web interface; the desktop and mobile clients keep getting theirs from Seahub. Both share the cache in `/var/cache/seafile`, so switching between them needs no cleanup.
+
+Once the package is installed, it runs as part of `seafile.target`. Turn it on in Seahub and route `/thumbnail/` to it:
+
+1. Set `ENABLE_THUMBNAIL_SERVER = True` in `/etc/seafile/seahub_settings.py` (commented in the shipped file). This makes the web interface request the thumbnail types only the thumbnail server can generate.
+2. Route `/thumbnail/` to `127.0.0.1:8088` in the reverse proxy: uncomment the thumbnail server block in the shipped example and reload the proxy.
+3. `sudo systemctl restart seafile.target`
+
+The official manual's `ENABLE_VIDEO_THUMBNAIL = True` has no effect in 14.0, Seahub derives it from `ENABLE_THUMBNAIL_SERVER`. Limits (file sizes, memory) and worker counts are set in `/etc/seafile/thumbnail-server.env`.
+
+Some thumbnails are screenshots of Seahub's preview pages, which load the file through the public file server address, so the server must be able to reach its own public hostname (`SEAFILE_SERVER_HOSTNAME`). If DNS or NAT doesn't allow that from inside your network, point the hostname at the reverse proxy in `/etc/hosts`.
+
+Thumbnails that render text use the fonts installed on the system for any font a file doesn't embed. Text in a script that no installed font covers can't be rendered correctly, so install fonts for the scripts your users write in.
 
 ### Custom Branding
 

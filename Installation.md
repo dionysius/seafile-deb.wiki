@@ -26,6 +26,28 @@ Optionally, for the read-only FUSE filesystem presenting libraries as regular fi
 sudo apt install seafile-fuse
 ```
 
+Optionally, the thumbnail server, which adds thumbnails for more file types (set up in [Configuration](Configuration#thumbnail-server)).
+
+On Ubuntu, add the [xtradeb PPA](https://launchpad.net/~xtradeb/+archive/ubuntu/apps) first: it provides `chromium-headless-shell`, which Ubuntu itself only ships as a snap. The PPA carries many more packages, including libraries that would replace Ubuntu's, so pin it to Chromium only. The Chromium record must come first, apt applies the first matching one:
+
+```bash
+sudo tee /etc/apt/preferences.d/xtradeb-chromium <<'EOF'
+Package: chromium*
+Pin: release o=LP-PPA-xtradeb-apps
+Pin-Priority: 500
+
+Package: *
+Pin: release o=LP-PPA-xtradeb-apps
+Pin-Priority: -1
+EOF
+sudo apt install software-properties-common
+sudo add-apt-repository -y ppa:xtradeb/apps
+```
+
+```bash
+sudo apt install seafile-thumbnail-server
+```
+
 ## Alternative: Pre-built Packages
 
 Download packages directly from the [releases section](https://github.com/dionysius/seafile-deb/releases) and verify signatures with the [signing key](https://github.com/dionysius/seafile-deb/blob/main/signing-key.pub):
