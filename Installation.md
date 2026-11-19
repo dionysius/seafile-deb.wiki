@@ -30,21 +30,22 @@ sudo apt install seafile-fuse
 
 `seafile-thumbnail-server`, which adds thumbnails for more file types (set up in [Configuration](Configuration#thumbnail-server)).
 
-On Ubuntu, add the [xtradeb PPA](https://launchpad.net/~xtradeb/+archive/ubuntu/apps) first: it provides `chromium-headless-shell`, which Ubuntu itself only ships as a snap. The PPA carries many more packages, including libraries that would replace Ubuntu's, so pin it to Chromium only. The Chromium record must come first, apt applies the first matching one:
-
-```bash
-sudo tee /etc/apt/preferences.d/xtradeb-chromium <<'EOF'
-Package: chromium*
-Pin: release o=LP-PPA-xtradeb-apps
-Pin-Priority: 500
-
-Package: *
-Pin: release o=LP-PPA-xtradeb-apps
-Pin-Priority: -1
-EOF
-sudo apt install software-properties-common
-sudo add-apt-repository -y ppa:xtradeb/apps
-```
+> [!NOTE]
+> On Ubuntu, add the [xtradeb PPA](https://launchpad.net/~xtradeb/+archive/ubuntu/apps) first: it provides `chromium-headless-shell`, which Ubuntu itself only ships as a snap. The PPA carries many more packages, including libraries that would replace Ubuntu's, so pin it to Chromium only. The Chromium record must come first, apt applies the first matching one:
+>
+> ```bash
+> sudo tee /etc/apt/preferences.d/xtradeb-chromium <<'EOF'
+> Package: chromium*
+> Pin: release o=LP-PPA-xtradeb-apps
+> Pin-Priority: 500
+>
+> Package: *
+> Pin: release o=LP-PPA-xtradeb-apps
+> Pin-Priority: -1
+> EOF
+> sudo apt install software-properties-common
+> sudo add-apt-repository -y ppa:xtradeb/apps
+> ```
 
 > [!NOTE]
 > Chromium, currently only used for sdoc thumbnails, recommends packages meant for desktop systems: printing, notification and power services such as avahi-daemon and CUPS helpers. To leave out only Chromium's recommended packages, install it on its own first:
