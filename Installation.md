@@ -44,18 +44,14 @@ sudo apt install software-properties-common
 sudo add-apt-repository -y ppa:xtradeb/apps
 ```
 
-```bash
-sudo apt install seafile-thumbnail-server
-```
-
 > [!NOTE]
 > Chromium, currently only used for sdoc thumbnails, recommends packages meant for desktop systems: printing, notification and power services such as avahi-daemon and CUPS helpers. To leave out only Chromium's recommended packages, install it on its own first:
->
-> ```bash
-> sudo apt install --no-install-recommends chromium-headless-shell
-> sudo apt install seafile-thumbnail-server
-> sudo apt-mark auto chromium-headless-shell
-> ```
+
+```bash
+sudo apt install --no-install-recommends chromium-headless-shell
+sudo apt install seafile-thumbnail-server
+sudo apt-mark auto chromium-headless-shell
+```
 
 ## Alternative: Pre-built Packages
 
