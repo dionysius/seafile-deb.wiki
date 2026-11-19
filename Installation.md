@@ -20,13 +20,15 @@ This installs:
 - `seafile-server` - the compiled daemons (`seaf-server`, the Go file server and notification server) and the Seahub web frontend, with its background tasks and WebDAV support
 - `seafile-server-data` - the architecture-independent Seahub application (pulled in automatically as a dependency)
 
-Optionally, for the read-only FUSE filesystem presenting libraries as regular files:
+### Optional
+
+`seafile-fuse`, the read-only FUSE filesystem presenting libraries as regular files:
 
 ```bash
 sudo apt install seafile-fuse
 ```
 
-Optionally, the thumbnail server, which adds thumbnails for more file types (set up in [Configuration](Configuration#thumbnail-server)).
+`seafile-thumbnail-server`, which adds thumbnails for more file types (set up in [Configuration](Configuration#thumbnail-server)).
 
 On Ubuntu, add the [xtradeb PPA](https://launchpad.net/~xtradeb/+archive/ubuntu/apps) first: it provides `chromium-headless-shell`, which Ubuntu itself only ships as a snap. The PPA carries many more packages, including libraries that would replace Ubuntu's, so pin it to Chromium only. The Chromium record must come first, apt applies the first matching one:
 
