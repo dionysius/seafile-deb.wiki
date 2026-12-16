@@ -3,7 +3,7 @@ A few admin commands ship on `PATH`, alongside the systemd-managed services. All
 
 ## seahub-reset-admin
 
-Creates or resets a Seahub superuser account. Needs `seaf-server.service` running (it talks to `seaf-server` over its RPC socket).
+Creates a new administrator account; it fails if the email is already in use. To change the password of an existing administrator, use [`seahub-reset-admin-password`](#seahub-reset-admin-password). Needs `seaf-server.service` running (it talks to `seaf-server` over its RPC socket).
 
 Interactively:
 
@@ -18,6 +18,16 @@ sudo seahub-reset-admin --noinput --username=admin --email=admin@example.com --p
 ```
 
 There's no automatic first-run admin account - run this once after the services are up, whether it's your very first admin or an additional one later.
+
+`--password=-` reads the password from stdin, which keeps it out of the process list.
+
+## seahub-reset-admin-password
+
+Changes the password of an existing administrator whose account is stored in Seafile's own database. Prompts for the new password, so it needs a terminal. Needs `seaf-server.service` running, like `seahub-reset-admin`.
+
+```bash
+sudo seahub-reset-admin-password admin@example.com
+```
 
 ## seaf-gc
 

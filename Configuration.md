@@ -150,7 +150,7 @@ The bundled units can still be managed individually: `seafile.target` only start
 
 ### Administrative Commands
 
-See [Admin Tools](Admin-Tools) for `seaf-gc` (garbage collection), `seaf-fsck` (integrity check/repair), and `seahub-reset-admin` (create/reset an admin account).
+See [Admin Tools](Admin-Tools) for `seaf-gc` (garbage collection), `seaf-fsck` (integrity check/repair), `seahub-reset-admin` (create an admin account), and `seahub-reset-admin-password` (change an admin's password).
 
 ### Directories
 
